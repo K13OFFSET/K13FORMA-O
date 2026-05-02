@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-13 · Sistema de Formação</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00d4ff;
+    --cyan-dim: #00aacc;
+    --cyan-glow: rgba(0,212,255,0.15);
+    --cyan-glow-strong: rgba(0,212,255,0.3);
+    --cyan-border: rgba(0,212,255,0.35);
+    --cyan-border-dim: rgba(0,212,255,0.15);
+    --bg: #04080f;
+    --bg2: #070d18;
+    --bg3: #0a1220;
+    --text: #d0e8f5;
+    --text-dim: rgba(180,220,240,0.5);
+    --text-muted: rgba(180,220,240,0.3);
+    --red: #ff4d6a;
+    --red-bg: rgba(255,77,106,0.08);
+    --red-border: rgba(255,77,106,0.3);
+    --green: #00e5a0;
+    --green-bg: rgba(0,229,160,0.08);
+    --green-border: rgba(0,229,160,0.3);
+    --orange: #ffaa00;
+    --orange-bg: rgba(255,170,0,0.08);
+    --orange-border: rgba(255,170,0,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCANLINES OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,212,255,0.012) 2px,
+      rgba(0,212,255,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ─── TOP PROGRESS BAR ─── */
+  #topProgressBar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #00aacc, #00d4ff, #7fffff);
+    box-shadow: 0 0 10px #00d4ff, 0 0 20px rgba(0,212,255,0.5);
+    z-index: 9999;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    position: relative;
+    padding: 3.5rem 2rem 2.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--cyan-border-dim);
+    overflow: hidden;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,212,255,0.06) 0%, transparent 70%);
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .logo-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    position: relative;
+  }
+
+  .logo-neon {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 5rem;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow:
+      0 0 7px #00d4ff,
+      0 0 15px #00d4ff,
+      0 0 30px rgba(0,212,255,0.6),
+      0 0 60px rgba(0,212,255,0.3);
+    line-height: 1;
+    animation: flicker 8s infinite;
+  }
+
+  @keyframes flicker {
+    0%,95%,100% { opacity: 1; }
+    96% { opacity: 0.85; }
+    97% { opacity: 1; }
+    98% { opacity: 0.9; }
+    99% { opacity: 1; }
+  }
+
+  .logo-box {
+    display: inline-block;
+    border: 2px solid var(--cyan);
+    border-radius: 12px 12px 12px 0;
+    padding: 0.5rem 1.5rem 0.5rem 1.2rem;
+    position: relative;
+    box-shadow:
+      0 0 10px var(--cyan),
+      0 0 25px rgba(0,212,255,0.3),
+      inset 0 0 20px rgba(0,212,255,0.05);
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+
+  .logo-box::before {
+    content: '';
+    position: absolute;
+    bottom: -12px; left: 16px;
+    width: 0; height: 0;
+    border-left: 12px solid transparent;
+    border-right: 0px solid transparent;
+    border-top: 12px solid var(--cyan);
+    filter: drop-shadow(0 0 4px var(--cyan));
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 10px var(--cyan), 0 0 25px rgba(0,212,255,0.3), inset 0 0 20px rgba(0,212,255,0.05); }
+    50% { box-shadow: 0 0 16px var(--cyan), 0 0 40px rgba(0,212,255,0.5), inset 0 0 30px rgba(0,212,255,0.08); }
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cyan-glow);
+    border: 1px solid var(--cyan-border);
+    padding: 4px 16px;
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .header-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 300;
+    margin-top: 1rem;
+  }
+
+  /* ─── PROGRESS SECTION ─── */
+  .progress-section {
+    padding: 1rem 2rem;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--cyan-border-dim);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .progress-steps {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .progress-step {
+    flex: 1;
+    height: 4px;
+    background: rgba(0,212,255,0.1);
+    border-radius: 2px;
+    transition: all 0.5s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-step.done {
+    background: var(--cyan);
+    box-shadow: 0 0 8px rgba(0,212,255,0.6);
+  }
+
+  .progress-step.done::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 1.5s ease forwards;
+  }
+
+  @keyframes shimmer {
+    to { left: 100%; }
+  }
+
+  .progress-step.active {
+    background: linear-gradient(90deg, var(--cyan) var(--pct, 50%), rgba(0,212,255,0.1) var(--pct, 50%));
+  }
+
+  .progress-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-pct {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(0,212,255,0.5);
+    min-width: 50px;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* ─── NAV ─── */
+  .nav {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid rgba(0,212,255,0.08);
+    background: var(--bg2);
+    scrollbar-width: none;
+    position: sticky;
+    top: 3px;
+    z-index: 100;
+  }
+
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.85rem 1.1rem;
+    color: var(--text-muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+  }
+
+  .nav-btn:hover { color: rgba(0,212,255,0.7); }
+
+  .nav-btn.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+    text-shadow: 0 0 8px rgba(0,212,255,0.5);
+  }
+
+  .nav-btn.done { color: rgba(0,212,255,0.45); }
+
+  .nav-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: rgba(0,212,255,0.2);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .nav-btn.active .nav-dot {
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  .nav-btn.done .nav-dot {
+    background: var(--cyan);
+    box-shadow: 0 0 4px rgba(0,212,255,0.5);
+  }
+
+  /* ─── CONTENT ─── */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .section { display: none; }
+  .section.active {
+    display: block;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(0,212,255,0.08);
+  }
+
+  .section-icon {
+    width: 46px; height: 46px;
+    border: 1px solid var(--cyan-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    background: var(--cyan-glow);
+    box-shadow: 0 0 12px rgba(0,212,255,0.1), inset 0 0 12px rgba(0,212,255,0.05);
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── RULE CARDS ─── */
+  .rule-card {
+    background: rgba(0,212,255,0.03);
+    border: 1px solid rgba(0,212,255,0.1);
+    border-left: 3px solid var(--cyan);
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rule-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    opacity: 0.3;
+  }
+
+  .rule-card:hover {
+    background: rgba(0,212,255,0.05);
+    border-color: rgba(0,212,255,0.25);
+    box-shadow: 0 0 15px rgba(0,212,255,0.05);
+  }
+
+  .rule-card.danger {
+    border-left-color: var(--red);
+    background: var(--red-bg);
+    border-color: rgba(255,77,106,0.15);
+  }
+
+  .rule-card.danger::before { background: linear-gradient(90deg, var(--red), transparent); }
+  .rule-card.danger:hover { background: rgba(255,77,106,0.07); }
+
+  .rule-card.success {
+    border-left-color: var(--green);
+    background: var(--green-bg);
+    border-color: rgba(0,229,160,0.15);
+  }
+
+  .rule-card.success::before { background: linear-gradient(90deg, var(--green), transparent); }
+
+  .rule-card.info {
+    border-left-color: var(--orange);
+    background: var(--orange-bg);
+    border-color: rgba(255,170,0,0.15);
+  }
+
+  .rule-card.info::before { background: linear-gradient(90deg, var(--orange), transparent); }
+
+  .rule-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 2.5px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .rule-card.danger .rule-num { color: var(--red); }
+  .rule-card.success .rule-num { color: var(--green); }
+  .rule-card.info .rule-num { color: var(--orange); }
+
+  .rule-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #e0f0ff;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  .rule-body {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ─── HIGHLIGHT ─── */
+  .highlight {
+    background: rgba(0,212,255,0.04);
+    border-left: 3px solid var(--cyan);
+    padding: 0.9rem 1.1rem;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.65;
+    margin-bottom: 14px;
+    font-weight: 300;
+  }
+
+  .highlight strong { color: var(--cyan); font-weight: 600; }
+  .highlight.warn { border-left-color: var(--red); }
+  .highlight.warn strong { color: var(--red); }
+
+  /* ─── TAGS ─── */
+  .tag {
+    display: inline-block;
+    border: 1px solid var(--cyan-border);
+    background: var(--cyan-glow);
+    color: var(--cyan);
+    font-size: 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 2px 9px;
+    margin-right: 5px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .tag.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .tag.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .tag.orange { background: var(--orange-bg); border-color: var(--orange-border); color: var(--orange); }
+
+  /* ─── STATS GRID ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    background: var(--bg3);
+    border: 1px solid rgba(0,212,255,0.1);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--cyan-border);
+    box-shadow: 0 0 15px rgba(0,212,255,0.06);
+  }
+
+  .stat-icon {
+    font-size: 22px;
+    color: var(--cyan);
+    width: 34px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .stat-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.15), transparent);
+    margin: 1.5rem 0;
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz-card {
+    background: var(--bg3);
+    border: 1px solid rgba(0,212,255,0.1);
+    padding: 1.5rem;
+    margin-bottom: 12px;
+    transition: border-color 0.3s;
+  }
+
+  .quiz-card.shake {
+    animation: shake 0.4s ease;
+    border-color: rgba(255,77,106,0.5);
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .quiz-q {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #e0f0ff;
+    margin-bottom: 1rem;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+  }
+
+  .quiz-num {
+    color: var(--cyan);
+    margin-right: 6px;
+  }
+
+  .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+
+  .quiz-opt {
+    background: rgba(0,212,255,0.03);
+    border: 1px solid rgba(0,212,255,0.12);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quiz-opt-letter {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    color: var(--cyan);
+    font-size: 13px;
+    min-width: 16px;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    background: rgba(0,212,255,0.07);
+    border-color: var(--cyan-border);
+    color: #e0f0ff;
+  }
+
+  .quiz-opt:hover:not(:disabled) .quiz-opt-letter { opacity: 1; }
+
+  .quiz-opt.selected {
+    background: rgba(0,212,255,0.08);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .quiz-opt.selected .quiz-opt-letter { opacity: 1; color: var(--cyan); }
+
+  .quiz-opt.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .quiz-opt.correct .quiz-opt-letter { color: var(--green); opacity: 1; }
+
+  .quiz-opt.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .quiz-opt.wrong .quiz-opt-letter { color: var(--red); opacity: 1; }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 10px;
+    font-size: 12px;
+    padding: 8px 12px;
+    border-left: 2px solid;
+    display: none;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .quiz-feedback.fail { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+
+  /* ─── SCORE ─── */
+  .score-display {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--cyan-border);
+    padding: 1.5rem 2rem;
+    margin-top: 1.5rem;
+    text-align: center;
+    display: none;
+    box-shadow: 0 0 20px rgba(0,212,255,0.08);
+  }
+
+  .score-display.show { display: block; animation: fadeUp 0.4s ease; }
+
+  .score-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,212,255,0.6);
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .score-msg {
+    font-size: 13px;
+    margin-top: 10px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* ─── CERTIFICATE ─── */
+  .cert-box {
+    border: 1px solid var(--cyan-border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    background: rgba(0,212,255,0.02);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,212,255,0.06), inset 0 0 40px rgba(0,212,255,0.02);
+  }
+
+  .cert-box::before {
+    content: 'K-13';
+    position: absolute;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9rem;
+    font-weight: 700;
+    color: rgba(0,212,255,0.03);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    letter-spacing: 15px;
+    text-shadow: 0 0 30px rgba(0,212,255,0.1);
+  }
+
+  .cert-box::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .cert-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 8px var(--cyan), 0 0 20px rgba(0,212,255,0.5);
+    letter-spacing: 6px;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+    border: 2px solid var(--cyan);
+    padding: 0.3rem 1.2rem 0.3rem 1rem;
+    border-radius: 10px 10px 10px 0;
+    box-shadow: 0 0 12px rgba(0,212,255,0.4), inset 0 0 15px rgba(0,212,255,0.05);
+  }
+
+  .cert-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 1rem 0 0.4rem;
+    text-shadow: 0 0 12px rgba(0,212,255,0.4);
+  }
+
+  .cert-org {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    color: rgba(0,212,255,0.4);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .cert-body {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .cert-body strong { color: #e0f0ff; font-weight: 500; }
+
+  .cert-meta {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(0,212,255,0.12);
+  }
+
+  .cert-meta-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cyan);
+  }
+
+  .cert-meta-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid var(--cyan-border);
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.1), transparent);
+    transition: left 0.3s;
+  }
+
+  .btn:hover::before { left: 100%; }
+  .btn:hover {
+    background: rgba(0,212,255,0.14);
+    box-shadow: 0 0 15px rgba(0,212,255,0.2);
+  }
+
+  .btn.secondary {
+    background: rgba(255,255,255,0.03);
+    border-color: rgba(255,255,255,0.1);
+    color: var(--text-muted);
+  }
+
+  .btn.secondary:hover {
+    background: rgba(255,255,255,0.06);
+    color: var(--text-dim);
+    box-shadow: none;
+  }
+
+  .btn-nav {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    gap: 10px;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0,212,255,0.06);
+  }
+
+  /* ─── WELCOME MODULE ─── */
+  .welcome-banner {
+    background: linear-gradient(135deg, rgba(0,212,255,0.04), rgba(0,212,255,0.01));
+    border: 1px solid rgba(0,212,255,0.15);
+    padding: 1.5rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .welcome-banner::after {
+    content: '';
+    position: absolute;
+    right: -20px; top: -20px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+  }
+
+  .welcome-icon {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 8px rgba(0,212,255,0.4));
+  }
+
+  .welcome-text-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #e0f0ff;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .welcome-text-body {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid rgba(0,212,255,0.06);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .footer span { color: var(--cyan); }
+
+  /* ─── CERT EDIT PANEL ─── */
+  .cert-edit-panel {
+    background: var(--bg3);
+    border: 1px solid rgba(0,212,255,0.12);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .cert-edit-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .cert-edit-field { display: flex; flex-direction: column; gap: 6px; }
+
+  .cert-edit-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .cert-input {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 12px;
+    outline: none;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .cert-input::placeholder { color: rgba(0,212,255,0.2); font-weight: 400; }
+  .cert-input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,212,255,0.15); }
+
+  .cert-recruit-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 12px rgba(0,212,255,0.4);
+    letter-spacing: 3px;
+    margin: 0.8rem 0 0.4rem;
+    min-height: 2rem;
+  }
+
+  .cert-corner {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--cyan);
+    border-style: solid;
+    opacity: 0.5;
+  }
+
+  .cert-corner.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+  .cert-corner.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+  .cert-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+  .cert-corner.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+
+  .btn-download {
+    background: rgba(0,229,160,0.08);
+    border-color: rgba(0,229,160,0.35);
+    color: var(--green);
+    font-size: 13px;
+    padding: 12px 32px;
+    letter-spacing: 2px;
+  }
+
+  .btn-download:hover {
+    background: rgba(0,229,160,0.15);
+    box-shadow: 0 0 18px rgba(0,229,160,0.2);
+  }
+
+  /* ─── HIERARCHY TABLE ─── */
+  .hierarchy-table {
+    border: 1px solid var(--cyan-border-dim);
+    overflow: hidden;
+  }
+
+  .hier-header {
+    display: grid;
+    grid-template-columns: 70px 160px 1fr;
+    background: rgba(0,212,255,0.08);
+    border-bottom: 1px solid var(--cyan-border);
+    padding: 8px 14px;
+    gap: 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .hier-row {
+    display: grid;
+    grid-template-columns: 70px 160px 1fr;
+    padding: 10px 14px;
+    gap: 12px;
+    border-bottom: 1px solid rgba(0,212,255,0.06);
+    align-items: center;
+    transition: background 0.2s;
+  }
+
+  .hier-row:last-child { border-bottom: none; }
+  .hier-row:hover { background: rgba(0,212,255,0.04); }
+
+  .hier-icon {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    text-shadow: 0 0 10px currentColor;
+  }
+
+  .tier-1 .hier-icon { color: var(--cyan); text-shadow: 0 0 14px var(--cyan), 0 0 28px rgba(0,212,255,0.4); }
+  .tier-2 .hier-icon { color: #7fffff; }
+  .tier-3 .hier-icon { color: #00b8d9; }
+  .tier-4 .hier-icon { color: #0090b0; }
+  .tier-5 .hier-icon { color: #006f8a; }
+  .tier-6 .hier-icon { color: rgba(0,212,255,0.4); }
+
+  .hier-cargo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e0f0ff;
+    letter-spacing: 0.5px;
+  }
+
+  .tier-1 .hier-cargo { color: var(--cyan); text-shadow: 0 0 8px rgba(0,212,255,0.3); }
+
+  .hier-func {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 300;
+    line-height: 1.4;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .logo-neon { font-size: 3.5rem; }
+    .content { padding: 1.5rem 1rem 3rem; }
+    .cert-meta { flex-direction: column; gap: 1rem; }
+    .progress-section { flex-direction: column; align-items: flex-start; }
+    .hier-header, .hier-row { grid-template-columns: 50px 120px 1fr; font-size: 11px; padding: 8px 10px; }
+    .hier-icon { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP PROGRESS LINE -->
+<div id="topProgressBar"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">◈ Sistema de Formação Oficial</div>
+  <div class="logo-container">
+    <div class="logo-box">
+      <div class="logo-neon">K-13</div>
+    </div>
+  </div>
+  <div class="header-subtitle">FiveM Roleplay · Manual de Formação</div>
+</div>
+
+<!-- PROGRESS SECTION -->
+<div class="progress-section">
+  <div class="progress-steps" id="progressSteps">
+    <div class="progress-step" id="ps0"></div>
+    <div class="progress-step" id="ps1"></div>
+    <div class="progress-step" id="ps2"></div>
+    <div class="progress-step" id="ps3"></div>
+    <div class="progress-step" id="ps4"></div>
+    <div class="progress-step" id="ps5"></div>
+  </div>
+  <div class="progress-info">
+    <div>
+      <div class="progress-pct" id="progressPct">0%</div>
+      <div class="progress-label" id="progressLabel">0 / 5 módulos</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <button class="nav-btn active" onclick="goTo(0)" id="navBtn0"><span class="nav-dot"></span>Bem-vindo</button>
+  <button class="nav-btn" onclick="goTo(1)" id="navBtn1"><span class="nav-dot"></span>Regras Gerais</button>
+  <button class="nav-btn" onclick="goTo(2)" id="navBtn2"><span class="nav-dot"></span>Roleplay</button>
+  <button class="nav-btn" onclick="goTo(3)" id="navBtn3"><span class="nav-dot"></span>Conduta</button>
+  <button class="nav-btn" onclick="goTo(4)" id="navBtn4"><span class="nav-dot"></span>Avaliação</button>
+  <button class="nav-btn" onclick="goTo(5)" id="navBtn5"><span class="nav-dot"></span>Certificado</button>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ── MÓDULO 0: BEM-VINDO ── -->
+  <div class="section active" id="sec0">
+    <div class="section-header">
+      <div class="section-icon">⬡</div>
+      <div>
+        <div class="section-title">Bem-vindo à K-13</div>
+        <div class="section-desc">Introdução ao programa de formação oficial</div>
+      </div>
+    </div>
+
+    <div class="welcome-banner">
+      <div class="welcome-icon">◈</div>
+      <div>
+        <div class="welcome-text-title">Recruta, bem-vindo ao sistema de formação</div>
+        <div class="welcome-text-body">Este manual é obrigatório para todos os membros antes de iniciarem qualquer sessão de roleplay. Completa todos os módulos e passa a avaliação final para receberes o teu certificado K-13.</div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">◈</div>
+        <div>
+          <div class="stat-val">5 Módulos</div>
+          <div class="stat-lbl">De formação</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">◎</div>
+        <div>
+          <div class="stat-val">~15 min</div>
+          <div class="stat-lbl">Duração estimada</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">▷</div>
+        <div>
+          <div class="stat-val">5 Perguntas</div>
+          <div class="stat-lbl">Avaliação final</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ORIGEM -->
+    <div class="rule-card">
+      <div class="rule-num">ORIGEM · A HISTÓRIA</div>
+      <div class="rule-title">Como nasceu a K-13</div>
+      <div class="rule-body">A K‑13 começou com quatro elementos e uma ligação invisível. Zezinho e Ramos cruzaram caminhos dentro da organização Civil 3, sempre ligados pela rádio 442. Foi ali que aprenderam que comunicação, silêncio e lealdade valiam mais do que números.<br><br>Mais tarde surgiram Sofia e Castigo. A aliança foi imediata. Não por amizade, mas por visão. Todos partilhavam o mesmo objetivo: assumir o controlo total da cidade.<br><br>Tentaram dar nova vida a uma organização esquecida, conhecida como Nayuza. Rapidamente perceberam que a gestão estava corrompida e que a falta de lealdade tinha sido a razão da sua queda. Antes de caírem com ela, afastaram‑se. Foi nesse afastamento que tudo mudou.</div>
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">FILOSOFIA · IDENTIDADE</div>
+      <div class="rule-title">Sem nomes. Sem símbolos. Sem erros repetidos.</div>
+      <div class="rule-body">A <strong style="color:#e0f0ff">K</strong> representa a chave — acesso, informação, controlo. O <strong style="color:#e0f0ff">13</strong> representa o erro que foi descartado… mas sobreviveu.<br><br>A K‑13 não procura reconhecimento. Opera no silêncio, comunica em código e move‑se onde outros falham.<br><br><em style="color:var(--cyan); font-style:italic; font-weight:500;">"A K‑13 não existe. E é exatamente por isso que funciona."</em></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HIERARQUIA -->
+    <div style="margin-bottom:12px;">
+      <div style="font-family:'Rajdhani',sans-serif; font-size:11px; color:var(--text-muted); letter-spacing:3px; text-transform:uppercase; font-weight:600; margin-bottom:10px;">▣ Estrutura de Cargos</div>
+      <div class="hierarchy-table">
+        <div class="hier-header">
+          <span>Ícone</span>
+          <span>Cargo</span>
+          <span>Função</span>
+        </div>
+        <div class="hier-row tier-1">
+          <span class="hier-icon">K</span>
+          <span class="hier-cargo">OG</span>
+          <span class="hier-func">Fundador / Núcleo máximo da organização</span>
+        </div>
+        <div class="hier-row tier-2">
+          <span class="hier-icon">13</span>
+          <span class="hier-cargo">SUB-OG</span>
+          <span class="hier-func">Segundo na hierarquia, comando direto</span>
+        </div>
+        <div class="hier-row tier-3">
+          <span class="hier-icon">9</span>
+          <span class="hier-cargo">Braço-Direito Sub-OG</span>
+          <span class="hier-func">Execução e confiança direta do Sub-OG</span>
+        </div>
+        <div class="hier-row tier-4">
+          <span class="hier-icon">7</span>
+          <span class="hier-cargo">Ryder-Lord</span>
+          <span class="hier-func">Inteligência, estratégia e coordenação</span>
+        </div>
+        <div class="hier-row tier-5">
+          <span class="hier-icon">3</span>
+          <span class="hier-cargo">Razor</span>
+          <span class="hier-func">Logística, operações e movimentação</span>
+        </div>
+        <div class="hier-row tier-6">
+          <span class="hier-icon">1</span>
+          <span class="hier-cargo">Parcerias</span>
+          <span class="hier-func">Operacional ativo / ação direta</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-card success">
+      <div class="rule-num">COMPROMISSO</div>
+      <div class="rule-title">O que se espera de ti</div>
+      <div class="rule-body">Ao entrares na K-13, comprometes-te a respeitar todas as regras, manter imersão durante o roleplay, tratar todos com respeito e contribuir positivamente para a organização e comunidade.</div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn" onclick="nextSection(0)">Próximo Módulo →</button>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 1: REGRAS GERAIS ── -->
+  <div class="section" id="sec1">
+    <div class="section-header">
+      <div class="section-icon">▣</div>
+      <div>
+        <div class="section-title">Regras Gerais</div>
+        <div class="section-desc">Fundamentos obrigatórios do servidor</div>
+      </div>
+    </div>
+
+    <div class="highlight warn">
+      <strong>Atenção:</strong> A violação de qualquer regra geral pode resultar em <strong>kick, ban temporário ou ban permanente</strong> consoante a gravidade e histórico do membro.
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">REGRA 01 · PROIBIDO</div>
+      <div class="rule-title">Sem Cheats ou Modificações Ilegais</div>
+      <div class="rule-body">O uso de qualquer tipo de cheat, hack, exploit ou modificação não autorizada resulta em ban permanente imediato sem possibilidade de recurso. Tolerância zero.</div>
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">REGRA 02 · PROIBIDO</div>
+      <div class="rule-title">Sem RDM — Random Deathmatch</div>
+      <div class="rule-body">Matar outros jogadores sem motivo de roleplay válido é estritamente proibido. Toda a violência deve ter contexto narrativo previamente estabelecido e coerente.</div>
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">REGRA 03 · PROIBIDO</div>
+      <div class="rule-title">Sem VDM — Vehicle Deathmatch</div>
+      <div class="rule-body">Usar veículos como arma contra outros jogadores sem contexto de roleplay é proibido. Inclui atropelamentos intencionais sem justificativa narrativa prévia.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">REGRA 04 · OBRIGATÓRIO</div>
+      <div class="rule-title">Microfone Funcional</div>
+      <div class="rule-body">Todos os membros precisam de microfone funcional para participar em situações de roleplay ativo. O texto pode ser usado como complemento mas não como substituto principal.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">REGRA 05 · OBRIGATÓRIO</div>
+      <div class="rule-title">Respeito por Todos</div>
+      <div class="rule-body">O respeito é inegociável dentro e fora do roleplay. Discriminação, assédio, toxicidade ou bullying de qualquer tipo não são tolerados na comunidade K-13.</div>
+    </div>
+
+    <div class="rule-card info">
+      <div class="rule-num">REGRA 06 · INFORMAÇÃO</div>
+      <div class="rule-title">Comunicação OOC (Out of Character)</div>
+      <div class="rule-body">Comunicações fora do personagem devem ser claramente identificadas com <strong style="color:var(--orange)">//</strong> ou <strong style="color:var(--orange)">[OOC]</strong>. Nunca interrompas situações de roleplay sem necessidade urgente.</div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn secondary" onclick="goTo(0)">← Anterior</button>
+      <button class="btn" onclick="nextSection(1)">Próximo Módulo →</button>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 2: ROLEPLAY ── -->
+  <div class="section" id="sec2">
+    <div class="section-header">
+      <div class="section-icon">◈</div>
+      <div>
+        <div class="section-title">Regras de Roleplay</div>
+        <div class="section-desc">Como interpretar o teu personagem corretamente</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <span class="tag">FearRP</span>
+      <span class="tag">Metagaming</span>
+      <span class="tag">PowerGaming</span>
+      <span class="tag red">Proibido</span>
+      <span class="tag green">Imersão</span>
+      <span class="tag orange">NLR</span>
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">RP 01 · PROIBIDO</div>
+      <div class="rule-title">Sem Metagaming</div>
+      <div class="rule-body">Metagaming é usar informação OOC (fora do personagem) dentro do roleplay. Exemplo: saber onde um jogador está porque viste no Discord ou numa stream. O teu personagem <strong style="color:#e0f0ff">só sabe o que descobriu dentro do jogo.</strong></div>
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">RP 02 · PROIBIDO</div>
+      <div class="rule-title">Sem Powergaming</div>
+      <div class="rule-body">Powergaming é forçar ações sobre outros sem dar-lhes hipótese de reagir, ou realizar feitos impossíveis. Exemplo: <em style="color:var(--text-dim)">/me imobiliza completamente o inimigo</em> sem qualquer roleplay prévio que o justifique.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">RP 03 · OBRIGATÓRIO</div>
+      <div class="rule-title">FearRP — Medo pelo Personagem</div>
+      <div class="rule-body">O teu personagem tem medo de morrer. Se estiveres rendido com uma arma apontada, não podes simplesmente fugir ou atacar. Age como uma pessoa real agiria nessa situação de perigo.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">RP 04 · OBRIGATÓRIO</div>
+      <div class="rule-title">New Life Rule — NLR</div>
+      <div class="rule-body">Após seres eliminado, o teu personagem não se lembra dos eventos que levaram à sua morte. Não podes regressar imediatamente ao local onde morreste nem vingar-te com base nessa memória.</div>
+    </div>
+
+    <div class="rule-card info">
+      <div class="rule-num">RP 05 · IMPORTANTE</div>
+      <div class="rule-title">Coerência do Personagem</div>
+      <div class="rule-body">Mantém coerência na história e personalidade do teu personagem. Um mecânico não sabe instintivamente como realizar operações táticas militares. Desenvolve o teu personagem de forma orgânica e realista.</div>
+    </div>
+
+    <div class="rule-card success">
+      <div class="rule-num">RP 06 · BOA PRÁTICA</div>
+      <div class="rule-title">Qualidade acima de Quantidade</div>
+      <div class="rule-body">Prefere situações de roleplay ricas e bem desenvolvidas a ações rápidas e superficiais. Um bom roleplay envolve todos os participantes e cria memórias para a comunidade K-13.</div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn secondary" onclick="goTo(1)">← Anterior</button>
+      <button class="btn" onclick="nextSection(2)">Próximo Módulo →</button>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 3: CONDUTA ── -->
+  <div class="section" id="sec3">
+    <div class="section-header">
+      <div class="section-icon">◆</div>
+      <div>
+        <div class="section-title">Código de Conduta</div>
+        <div class="section-desc">Valores e comportamento dentro da organização</div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <strong>Lembra-te:</strong> és um representante da K-13 dentro e fora do servidor. A tua conduta reflete diretamente na imagem da organização.
+    </div>
+
+    <div class="rule-card success">
+      <div class="rule-num">CONDUTA 01</div>
+      <div class="rule-title">Lealdade à Organização</div>
+      <div class="rule-body">Um membro K-13 não divulga informações internas a organizações rivais, não trai a hierarquia sem roleplay justificado e mantém a identidade da organização com orgulho e profissionalismo.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">CONDUTA 02</div>
+      <div class="rule-title">Presença e Compromisso</div>
+      <div class="rule-body">Membros devem comunicar ausências prolongadas através do Discord. A inatividade sem aviso pode resultar em rebaixamento de posto ou remoção da organização após 2 semanas.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">CONDUTA 03</div>
+      <div class="rule-title">Uso do Discord Oficial</div>
+      <div class="rule-body">O Discord da K-13 é o canal oficial de comunicação. Anuncia-se por lá, reporta-se incidentes por lá. É obrigatório estar no servidor Discord para permanecer como membro ativo.</div>
+    </div>
+
+    <div class="rule-card danger">
+      <div class="rule-num">CONDUTA 04 · PROIBIDO</div>
+      <div class="rule-title">Comportamento Tóxico</div>
+      <div class="rule-body">Insultos, provocações, humilhação pública de outros membros ou jogadores externos — dentro ou fora do servidor — resultam em sanções imediatas. Representa a K-13 com dignidade em todos os momentos.</div>
+    </div>
+
+    <div class="rule-card info">
+      <div class="rule-num">CONDUTA 05</div>
+      <div class="rule-title">Reporte de Infrações</div>
+      <div class="rule-body">Se assistires a violações das regras, reporta à Staff através dos canais adequados com provas (clip de vídeo, screenshot). Não faças justiça pelas tuas próprias mãos em jogo.</div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn secondary" onclick="goTo(2)">← Anterior</button>
+      <button class="btn" onclick="nextSection(3)">Próximo Módulo →</button>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 4: AVALIAÇÃO ── -->
+  <div class="section" id="sec4">
+    <div class="section-header">
+      <div class="section-icon">▷</div>
+      <div>
+        <div class="section-title">Avaliação Final</div>
+        <div class="section-desc">Prova que estás pronto para a K-13</div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      O teste tem <strong>10 perguntas</strong>. Podes errar no máximo <strong>4 perguntas</strong> — precisas de acertar pelo menos <strong>6</strong> para obteres o certificado K-13.
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="score-display" id="scoreDisplay">
+      <div class="score-num" id="scoreNum">0/5</div>
+      <div class="score-label">Resultado Final</div>
+      <div class="score-msg" id="scoreMsg"></div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn secondary" onclick="goTo(3)">← Anterior</button>
+      <button class="btn" id="checkBtn" onclick="checkQuiz()">Verificar Respostas</button>
+      <button class="btn" id="certBtn" style="display:none;" onclick="nextSection(4)">Certificado →</button>
+    </div>
+  </div>
+
+  <!-- ── MÓDULO 5: CERTIFICADO ── -->
+  <div class="section" id="sec5">
+    <div class="section-header">
+      <div class="section-icon">★</div>
+      <div>
+        <div class="section-title">Certificado K-13</div>
+        <div class="section-desc">Preenche os dados e faz download para partilhar no Discord</div>
+      </div>
+    </div>
+
+    <!-- EDIT FIELDS -->
+    <div class="cert-edit-panel">
+      <div class="cert-edit-row">
+        <div class="cert-edit-field">
+          <label class="cert-edit-label">📅 Data do Certificado</label>
+          <input type="text" id="inputDate" class="cert-input" placeholder="ex: 01/05/2026" oninput="updateCert()" />
+        </div>
+        <div class="cert-edit-field">
+          <label class="cert-edit-label">✍️ Emitido por (Staff)</label>
+          <input type="text" id="inputStaff" class="cert-input" placeholder="ex: Zezinho | Staff K-13" oninput="updateCert()" />
+        </div>
+        <div class="cert-edit-field">
+          <label class="cert-edit-label">🎮 Nome do Recruta</label>
+          <input type="text" id="inputRecruit" class="cert-input" placeholder="ex: Player_123" oninput="updateCert()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATE (rendered for download) -->
+    <div id="certWrapper">
+      <canvas id="certCanvas" style="display:none;"></canvas>
+      <div class="cert-box" id="certPreview">
+        <div class="cert-corner tl"></div>
+        <div class="cert-corner tr"></div>
+        <div class="cert-corner bl"></div>
+        <div class="cert-corner br"></div>
+
+        <div class="cert-logo">K-13</div>
+        <div class="cert-title">Certificado de Formação</div>
+        <div class="cert-org">Organização K-13 · FiveM Roleplay</div>
+
+        <div class="cert-recruit-name" id="certRecruitName">—</div>
+
+        <div class="cert-body">
+          concluiu com sucesso o <strong>Programa de Formação Básica da K-13</strong>,<br>
+          demonstrando conhecimento das regras de roleplay,<br>
+          regras gerais do servidor e código de conduta da organização.
+        </div>
+
+        <div class="cert-meta">
+          <div>
+            <div class="cert-meta-val" id="certDateDisplay">—</div>
+            <div class="cert-meta-lbl">Data</div>
+          </div>
+          <div>
+            <div class="cert-meta-val" id="certStaffDisplay">K-13 STAFF</div>
+            <div class="cert-meta-lbl">Emitido por</div>
+          </div>
+          <div>
+            <div class="cert-meta-val" style="color:var(--green); text-shadow: 0 0 10px rgba(0,229,160,0.5);">✓ APROVADO</div>
+            <div class="cert-meta-lbl">Estado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOWNLOAD BTN -->
+    <div style="margin-top:1rem; text-align:center;">
+      <button class="btn btn-download" onclick="downloadCert()">⬇ Download Certificado (JPEG)</button>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:8px; letter-spacing:1px; font-family:'Rajdhani',sans-serif;">Faz screenshot ou download e partilha em <span style="color:var(--cyan)">#formação-concluída</span></div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <div class="rule-card success">
+        <div class="rule-num">PRÓXIMOS PASSOS</div>
+        <div class="rule-title">Estás pronto para começar</div>
+        <div class="rule-body">Partilha o teu certificado no canal <strong style="color:var(--cyan)">#formação-concluída</strong> do Discord. A Staff irá atribuir-te o teu posto inicial e acompanhar-te nas primeiras sessões de roleplay da K-13.</div>
+      </div>
+    </div>
+
+    <div class="btn-nav">
+      <button class="btn secondary" onclick="goTo(4)">← Rever Avaliação</button>
+      <button class="btn" onclick="restartTraining()">↺ Reiniciar Formação</button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<div class="footer">
+  K-13 · <span>Sistema de Formação</span> · FiveM Roleplay
+</div>
+
+<script>
+const TOTAL_MODULES = 5;
+
+const quiz = [
+  {
+    q: "O que é Metagaming?",
+    opts: [
+      "Usar informação fora do personagem (OOC) dentro do roleplay",
+      "Jogar com vários personagens simultaneamente",
+      "Comunicar por microfone durante o roleplay",
+      "Criar missões personalizadas no servidor"
+    ],
+    correct: 0,
+    fb: "✓ Correto! Metagaming é usar informação OOC (Discord, streams, etc.) para benefício dentro do roleplay. O teu personagem só sabe o que viveu em jogo."
+  },
+  {
+    q: "Após seres eliminado, o que diz a New Life Rule (NLR)?",
+    opts: [
+      "Podes regressar imediatamente ao local onde morreste",
+      "O teu personagem não se lembra dos eventos que levaram à sua morte",
+      "Perdes todos os itens do inventário permanentemente",
+      "Tens de criar obrigatoriamente um novo personagem"
+    ],
+    correct: 1,
+    fb: "✓ Correto! A NLR diz que após morrer não te podes lembrar dos eventos que causaram a tua morte, nem voltar imediatamente ao local nem procurar vingança."
+  },
+  {
+    q: "O que caracteriza o Powergaming?",
+    opts: [
+      "Jogar muitas horas seguidas sem parar",
+      "Ter o melhor equipamento disponível no servidor",
+      "Forçar ações sobre outros sem lhes dar hipótese de reagir",
+      "Usar microfone de alta qualidade em todas as situações"
+    ],
+    correct: 2,
+    fb: "✓ Correto! Powergaming é realizar ações impossíveis ou forçar resultados sobre outros sem oportunidade de resposta. Todos merecem poder reagir ao roleplay."
+  },
+  {
+    q: "O que deves fazer se assistires a uma violação das regras em jogo?",
+    opts: [
+      "Vingar-te imediatamente com o teu personagem",
+      "Ignorar completamente, não é problema teu",
+      "Reportar à Staff com provas nos canais adequados do Discord",
+      "Banir o jogador utilizando os teus próprios meios"
+    ],
+    correct: 2,
+    fb: "✓ Correto! Reporta sempre à Staff com clip ou screenshot. Não faças justiça pelas tuas próprias mãos — isso pode tornar-te parte do problema."
+  },
+  {
+    q: "O FearRP exige que o teu personagem...",
+    opts: [
+      "Tenha medo de jogar FiveM e evite confrontos",
+      "Aja com medo realista em situações de perigo, como uma pessoa real",
+      "Possa fugir de qualquer situação a qualquer momento",
+      "Nunca participe em combates ou confrontos em jogo"
+    ],
+    correct: 1,
+    fb: "✓ Correto! FearRP exige que o teu personagem reaja realisticamente ao perigo. Se estiveres rendido com arma apontada, não podes simplesmente fugir como se nada fosse."
+  },
+  {
+    q: "O que significa RDM e por que é proibido na K-13?",
+    opts: [
+      "Random Driving Mode — conduzir de forma perigosa sem motivo",
+      "Random Deathmatch — matar outros jogadores sem qualquer motivo de roleplay",
+      "Roleplay Damage Mode — causar dano excessivo em combate",
+      "Ranked Death Match — participar em combates competitivos"
+    ],
+    correct: 1,
+    fb: "✓ Correto! RDM é matar outros jogadores sem motivo de roleplay válido. Na K-13, toda a violência precisa de ter contexto narrativo previamente estabelecido."
+  },
+  {
+    q: "Como deves identificar uma comunicação OOC (fora do personagem) durante o roleplay?",
+    opts: [
+      "Não precisas identificar — podes falar normalmente a qualquer momento",
+      "Usas uma voz diferente no microfone",
+      "Identificas com // ou [OOC] antes da mensagem",
+      "Sais do servidor e comunicas pelo Discord"
+    ],
+    correct: 2,
+    fb: "✓ Correto! Comunicações fora do personagem devem ser sempre identificadas com // ou [OOC], para não quebrar a imersão dos outros jogadores."
+  },
+  {
+    q: "Qual é a consequência de usar cheats ou modificações ilegais na K-13?",
+    opts: [
+      "Aviso verbal na primeira vez, ban na segunda",
+      "Rebaixamento de posto na hierarquia",
+      "Ban temporário de 7 dias",
+      "Ban permanente imediato sem possibilidade de recurso"
+    ],
+    correct: 3,
+    fb: "✓ Correto! O uso de cheats, hacks ou exploits resulta em ban permanente imediato. A K-13 tem tolerância zero para este tipo de comportamento."
+  },
+  {
+    q: "O que representa o número 13 no nome da organização K-13?",
+    opts: [
+      "O número de fundadores originais da organização",
+      "O dia em que a organização foi criada",
+      "O erro que foi descartado… mas sobreviveu",
+      "O código de acesso ao quartel-general"
+    ],
+    correct: 2,
+    fb: "✓ Correto! O 13 representa o erro que foi descartado mas sobreviveu. A K representa a chave — acesso, informação, controlo."
+  },
+  {
+    q: "Um membro K-13 inativo sem comunicar ausência pode sofrer que consequência?",
+    opts: [
+      "Nenhuma — a presença é opcional na K-13",
+      "Rebaixamento de posto ou remoção da organização após 2 semanas",
+      "Apenas uma mensagem de aviso no Discord",
+      "Perda de todos os veículos em jogo"
+    ],
+    correct: 1,
+    fb: "✓ Correto! A inatividade sem aviso pode resultar em rebaixamento ou remoção após 2 semanas. Membros devem sempre comunicar ausências pelo Discord oficial."
+  }
+];
+
+const letters = ['A', 'B', 'C', 'D'];
+let selectedAnswers = {};
+let quizDone = false;
+let completedSections = new Set();
+let currentSection = 0;
+
+function renderQuiz() {
+  const c = document.getElementById('quizContainer');
+  c.innerHTML = quiz.map((q, i) => `
+    <div class="quiz-card" id="qcard_${i}">
+      <div class="quiz-q"><span class="quiz-num">${i+1}.</span>${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o, j) => `
+          <button class="quiz-opt" id="opt_${i}_${j}" onclick="selectOpt(${i},${j})">
+            <span class="quiz-opt-letter">${letters[j]}</span>${o}
+          </button>
+        `).join('')}
+      </div>
+      <div class="quiz-feedback" id="fb_${i}"></div>
+    </div>
+  `).join('');
+}
+
+function selectOpt(qi, oi) {
+  if (quizDone) return;
+  selectedAnswers[qi] = oi;
+  quiz[qi].opts.forEach((_, j) => {
+    const btn = document.getElementById(`opt_${qi}_${j}`);
+    btn.classList.toggle('selected', j === oi);
+  });
+}
+
+function checkQuiz() {
+  const unanswered = quiz.findIndex((_, i) => selectedAnswers[i] === undefined);
+  if (unanswered !== -1) {
+    const card = document.getElementById(`qcard_${unanswered}`);
+    card.classList.add('shake');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => card.classList.remove('shake'), 500);
+    return;
+  }
+
+  quizDone = true;
+  let score = 0;
+
+  quiz.forEach((q, i) => {
+    const sel = selectedAnswers[i];
+    const isCorrect = sel === q.correct;
+    if (isCorrect) score++;
+
+    q.opts.forEach((_, j) => {
+      const btn = document.getElementById(`opt_${i}_${j}`);
+      btn.disabled = true;
+      btn.classList.remove('selected');
+      if (j === q.correct) btn.classList.add('correct');
+      else if (j === sel && !isCorrect) btn.classList.add('wrong');
+    });
+
+    const fb = document.getElementById(`fb_${i}`);
+    fb.textContent = isCorrect ? q.fb : '✗ Incorreto. ' + q.fb.replace('✓ Correto! ', '');
+    fb.classList.add('show', isCorrect ? 'ok' : 'fail');
+  });
+
+  const sd = document.getElementById('scoreDisplay');
+  document.getElementById('scoreNum').textContent = `${score}/10`;
+  const msg = document.getElementById('scoreMsg');
+
+  if (score >= 6) {
+    msg.style.color = 'var(--green)';
+    msg.textContent = `Aprovado com ${score}/10 respostas certas! Podes obter o teu certificado K-13.`;
+    document.getElementById('certBtn').style.display = 'inline-block';
+    document.getElementById('checkBtn').style.display = 'none';
+  } else {
+    msg.style.color = 'var(--red)';
+    msg.textContent = `Reprovado — ${score}/10 respostas certas. Precisas de pelo menos 6 (máximo 4 erros). Revê os módulos e tenta novamente.`;
+    document.getElementById('checkBtn').textContent = '↺ Tentar Novamente';
+    document.getElementById('checkBtn').onclick = resetQuiz;
+  }
+  sd.classList.add('show');
+}
+
+function resetQuiz() {
+  selectedAnswers = {};
+  quizDone = false;
+  document.getElementById('scoreDisplay').classList.remove('show');
+  document.getElementById('checkBtn').textContent = 'Verificar Respostas';
+  document.getElementById('checkBtn').onclick = checkQuiz;
+  document.getElementById('certBtn').style.display = 'none';
+  renderQuiz();
+}
+
+function goTo(idx) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`sec${idx}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.remove('active', 'done');
+    if (i === idx) b.classList.add('active');
+    else if (completedSections.has(i)) b.classList.add('done');
+  });
+  currentSection = idx;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextSection(current) {
+  completedSections.add(current);
+  updateProgress();
+  goTo(current + 1);
+  if (current + 1 === 5) {
+    const d = new Date();
+    const dateStr = d.toLocaleDateString('pt-PT');
+    const inp = document.getElementById('inputDate');
+    if (inp && !inp.value) inp.value = dateStr;
+    updateCert();
+  }
+}
+
+function updateCert() {
+  const date = document.getElementById('inputDate').value.trim() || '—';
+  const staff = document.getElementById('inputStaff').value.trim() || 'K-13 STAFF';
+  const recruit = document.getElementById('inputRecruit').value.trim() || '—';
+  document.getElementById('certDateDisplay').textContent = date;
+  document.getElementById('certStaffDisplay').textContent = staff;
+  document.getElementById('certRecruitName').textContent = recruit;
+}
+
+function downloadCert() {
+  const preview = document.getElementById('certPreview');
+  const date = document.getElementById('inputDate').value.trim() || '—';
+  const staff = document.getElementById('inputStaff').value.trim() || 'K-13 STAFF';
+  const recruit = document.getElementById('inputRecruit').value.trim() || 'Recruta';
+
+  // Draw on canvas
+  const W = 900, H = 520;
+  const canvas = document.getElementById('certCanvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#04080f';
+  ctx.fillRect(0, 0, W, H);
+
+  // Scanlines
+  for (let y = 0; y < H; y += 4) {
+    ctx.fillStyle = 'rgba(0,212,255,0.012)';
+    ctx.fillRect(0, y, W, 2);
+  }
+
+  // Outer border
+  ctx.strokeStyle = 'rgba(0,212,255,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(16, 16, W - 32, H - 32);
+
+  // Top glow line
+  const topGrad = ctx.createLinearGradient(0, 16, W, 16);
+  topGrad.addColorStop(0, 'transparent');
+  topGrad.addColorStop(0.5, '#00d4ff');
+  topGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = topGrad;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(16, 16); ctx.lineTo(W - 16, 16); ctx.stroke();
+
+  // Corner decorations
+  const corners = [[24,24],[W-24,24],[24,H-24],[W-24,H-24]];
+  const dirs = [[1,1],[-1,1],[1,-1],[-1,-1]];
+  ctx.strokeStyle = 'rgba(0,212,255,0.4)';
+  ctx.lineWidth = 1.5;
+  corners.forEach(([cx,cy],[dx,dy]) => {
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dx*14, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + dy*14); ctx.stroke();
+  });
+
+  // BG watermark
+  ctx.save();
+  ctx.globalAlpha = 0.03;
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 140px Rajdhani, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('K-13', W/2, H/2 + 50);
+  ctx.restore();
+
+  // Logo box
+  const logoX = W/2, logoY = 75;
+  ctx.save();
+  ctx.font = 'bold 38px Rajdhani, sans-serif';
+  ctx.textAlign = 'center';
+  const logoW = ctx.measureText('K-13').width + 40;
+  const logoH = 52;
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  // rounded rect manually
+  const lx = logoX - logoW/2, ly = logoY - logoH/2 + 4;
+  ctx.shadowColor = '#00d4ff'; ctx.shadowBlur = 15;
+  ctx.strokeRect(lx, ly, logoW, logoH);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = '#00d4ff'; ctx.shadowBlur = 20;
+  ctx.fillText('K-13', logoX, logoY + 16);
+  ctx.restore();
+
+  // CERTIFICATE title
+  ctx.font = 'bold 15px Rajdhani, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#00d4ff';
+  ctx.shadowColor = '#00d4ff'; ctx.shadowBlur = 10;
+  ctx.fillText('CERTIFICADO DE FORMAÇÃO', W/2, 132);
+  ctx.shadowBlur = 0;
+
+  // Org
+  ctx.font = '11px Rajdhani, sans-serif';
+  ctx.fillStyle = 'rgba(0,212,255,0.4)';
+  ctx.fillText('ORGANIZAÇÃO K-13  ·  FIVEM ROLEPLAY', W/2, 152);
+
+  // Divider
+  const divGrad = ctx.createLinearGradient(100, 0, W-100, 0);
+  divGrad.addColorStop(0, 'transparent');
+  divGrad.addColorStop(0.5, 'rgba(0,212,255,0.25)');
+  divGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = divGrad;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(100, 165); ctx.lineTo(W-100, 165); ctx.stroke();
+
+  // Recruit name
+  ctx.font = 'bold 32px Rajdhani, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = '#00d4ff'; ctx.shadowBlur = 14;
+  ctx.fillText(recruit, W/2, 215);
+  ctx.shadowBlur = 0;
+
+  // Body text
+  ctx.font = '300 13px "Exo 2", sans-serif';
+  ctx.fillStyle = 'rgba(180,220,240,0.55)';
+  ctx.fillText('concluiu com sucesso o Programa de Formação Básica da K-13,', W/2, 248);
+  ctx.fillText('demonstrando conhecimento das regras de roleplay,', W/2, 268);
+  ctx.fillText('regras gerais do servidor e código de conduta da organização.', W/2, 288);
+
+  // Divider 2
+  ctx.strokeStyle = divGrad;
+  ctx.beginPath(); ctx.moveTo(100, 310); ctx.lineTo(W-100, 310); ctx.stroke();
+
+  // Meta row
+  const metaY = 370;
+  const cols = [W*0.25, W*0.5, W*0.75];
+  const labels = ['DATA', 'EMITIDO POR', 'ESTADO'];
+  const values = [date, staff, '✓ APROVADO'];
+  const valueColors = ['#00d4ff', '#00d4ff', '#00e5a0'];
+
+  cols.forEach((x, i) => {
+    ctx.font = 'bold 14px Rajdhani, sans-serif';
+    ctx.fillStyle = valueColors[i];
+    ctx.shadowColor = valueColors[i]; ctx.shadowBlur = 8;
+    ctx.textAlign = 'center';
+    ctx.fillText(values[i], x, metaY);
+    ctx.shadowBlur = 0;
+    ctx.font = '600 10px Rajdhani, sans-serif';
+    ctx.fillStyle = 'rgba(180,220,240,0.3)';
+    ctx.fillText(labels[i], x, metaY + 22);
+  });
+
+  // Bottom line
+  const botGrad = ctx.createLinearGradient(0, H-16, W, H-16);
+  botGrad.addColorStop(0, 'transparent');
+  botGrad.addColorStop(0.5, '#00d4ff');
+  botGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = botGrad;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(16, H-16); ctx.lineTo(W-16, H-16); ctx.stroke();
+
+  // Footer
+  ctx.font = '600 10px Rajdhani, sans-serif';
+  ctx.fillStyle = 'rgba(0,212,255,0.25)';
+  ctx.textAlign = 'center';
+  ctx.fillText('K-13 · SISTEMA DE FORMAÇÃO · FIVEM ROLEPLAY', W/2, H - 26);
+
+  // Export
+  const link = document.createElement('a');
+  const recruitSlug = recruit.replace(/[^a-zA-Z0-9]/g, '_');
+  link.download = `K13_Certificado_${recruitSlug}.jpg`;
+  link.href = canvas.toDataURL('image/jpeg', 0.95);
+  link.click();
+}
+
+function updateProgress() {
+  const done = completedSections.size;
+  const pct = Math.round((done / TOTAL_MODULES) * 100);
+
+  // Top bar
+  document.getElementById('topProgressBar').style.width = pct + '%';
+
+  // Percentage display
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / ${TOTAL_MODULES} módulos`;
+
+  // Step indicators
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById(`ps${i}`);
+    el.classList.remove('done', 'active');
+    if (i < done) {
+      el.classList.add('done');
+    } else if (i === done) {
+      el.classList.add('active');
+    }
+  }
+}
+
+function restartTraining() {
+  completedSections.clear();
+  updateProgress();
+  resetQuiz();
+  goTo(0);
+}
+
+renderQuiz();
+updateProgress();
+</script>
+</body>
+</html>
